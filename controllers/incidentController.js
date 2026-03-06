@@ -4,12 +4,22 @@ const Incident = require('../models/Incident');
 // GET /api/incidents
 exports.getIncidents = async (req, res, next) => {
   try {
-    const incidents = await Incident.find()
+    const page = parseInt(req.query.page) || 0;
+    const limit = parseInt(req.query.limit) || 0;
+    const skip = page > 0 && limit > 0 ? (page - 1) * limit : 0;
+
+    let query = Incident.find()
       .populate('asset', 'assetCode name type')
       .populate('reportedBy', 'name email')
       .populate('assignedTo', 'name email')
       .sort({ createdAt: -1 });
-    res.json({ success: true, data: incidents });
+    if (limit > 0) {
+      query = query.skip(skip).limit(limit);
+    }
+    const incidents = await query;
+
+    const total = await Incident.countDocuments();
+    res.json({ success: true, data: incidents, total, page: page || 1, limit: limit || total });
   } catch (error) {
     next(error);
   }

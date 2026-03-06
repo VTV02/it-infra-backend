@@ -4,8 +4,18 @@ const Asset = require('../models/Asset');
 // GET /api/assets
 exports.getAssets = async (req, res, next) => {
   try {
-    const assets = await Asset.find().sort({ createdAt: -1 });
-    res.json({ success: true, data: assets });
+    const page = parseInt(req.query.page) || 0;
+    const limit = parseInt(req.query.limit) || 0;
+    const skip = page > 0 && limit > 0 ? (page - 1) * limit : 0;
+
+    let query = Asset.find().sort({ createdAt: -1 });
+    if (limit > 0) {
+      query = query.skip(skip).limit(limit);
+    }
+    const assets = await query;
+
+    const total = await Asset.countDocuments();
+    res.json({ success: true, data: assets, total, page: page || 1, limit: limit || total });
   } catch (error) {
     next(error);
   }

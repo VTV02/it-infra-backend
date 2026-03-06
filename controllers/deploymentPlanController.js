@@ -4,10 +4,20 @@ const DeploymentPlan = require('../models/DeploymentPlan');
 // GET /api/deployment-plans
 exports.getDeploymentPlans = async (req, res, next) => {
   try {
-    const plans = await DeploymentPlan.find()
+    const page = parseInt(req.query.page) || 0;
+    const limit = parseInt(req.query.limit) || 0;
+    const skip = page > 0 && limit > 0 ? (page - 1) * limit : 0;
+
+    let query = DeploymentPlan.find()
       .populate('createdBy', 'name email')
       .sort({ scheduledDate: -1 });
-    res.json({ success: true, data: plans });
+    if (limit > 0) {
+      query = query.skip(skip).limit(limit);
+    }
+    const plans = await query;
+
+    const total = await DeploymentPlan.countDocuments();
+    res.json({ success: true, data: plans, total, page: page || 1, limit: limit || total });
   } catch (error) {
     next(error);
   }

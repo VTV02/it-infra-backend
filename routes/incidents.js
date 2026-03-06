@@ -26,7 +26,15 @@ router
 router
   .route('/:id')
   .get(getIncident)
-  .put(authorize('it_staff', 'admin'), updateIncident) // Only IT staff and admin can update
+  .put(
+    authorize('it_staff', 'admin'),
+    [
+      body('description').optional().notEmpty().withMessage('Description cannot be empty'),
+      body('priority').optional().isIn(['Low', 'Medium', 'High', 'Critical']).withMessage('Invalid priority'),
+      body('status').optional().isIn(['New', 'In Progress', 'Resolved', 'Closed']).withMessage('Invalid status'),
+    ],
+    updateIncident
+  )
   .delete(authorize('it_staff', 'admin'), deleteIncident);
 
 module.exports = router;

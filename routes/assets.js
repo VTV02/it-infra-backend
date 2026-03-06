@@ -24,7 +24,16 @@ router
 router
   .route('/:id')
   .get(getAsset)
-  .put(authorize('it_staff', 'admin'), updateAsset)
+  .put(
+    authorize('it_staff', 'admin'),
+    [
+      body('assetCode').optional().notEmpty().withMessage('Asset code cannot be empty'),
+      body('name').optional().notEmpty().withMessage('Name cannot be empty'),
+      body('type').optional().isIn(['Router', 'Switch', 'Firewall', 'UPS', 'Camera']).withMessage('Invalid asset type'),
+      body('location').optional().notEmpty().withMessage('Location cannot be empty'),
+    ],
+    updateAsset
+  )
   .delete(authorize('admin'), deleteAsset);
 
 module.exports = router;

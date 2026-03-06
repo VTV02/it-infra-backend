@@ -5,11 +5,21 @@ const Asset = require('../models/Asset');
 // GET /api/maintenance
 exports.getMaintenanceRecords = async (req, res, next) => {
   try {
-    const records = await Maintenance.find()
+    const page = parseInt(req.query.page) || 0;
+    const limit = parseInt(req.query.limit) || 0;
+    const skip = page > 0 && limit > 0 ? (page - 1) * limit : 0;
+
+    let query = Maintenance.find()
       .populate('asset', 'assetCode name type')
       .populate('performedBy', 'name email')
       .sort({ date: -1 });
-    res.json({ success: true, data: records });
+    if (limit > 0) {
+      query = query.skip(skip).limit(limit);
+    }
+    const records = await query;
+
+    const total = await Maintenance.countDocuments();
+    res.json({ success: true, data: records, total, page: page || 1, limit: limit || total });
   } catch (error) {
     next(error);
   }

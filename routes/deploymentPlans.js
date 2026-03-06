@@ -22,7 +22,15 @@ router
 router
   .route('/:id')
   .get(getDeploymentPlan)
-  .put(authorize('it_staff', 'admin'), updateDeploymentPlan)
+  .put(
+    authorize('it_staff', 'admin'),
+    [
+      body('title').optional().notEmpty().withMessage('Title cannot be empty'),
+      body('scheduledDate').optional().notEmpty().withMessage('Scheduled date cannot be empty'),
+      body('status').optional().isIn(['Planned', 'In Progress', 'Completed', 'Cancelled']).withMessage('Invalid status'),
+    ],
+    updateDeploymentPlan
+  )
   .delete(authorize('it_staff', 'admin'), deleteDeploymentPlan);
 
 module.exports = router;

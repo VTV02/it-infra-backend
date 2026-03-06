@@ -21,7 +21,13 @@ router
 router
   .route('/:id')
   .get(getMaintenanceRecord)
-  .put(authorize('it_staff', 'admin'), updateMaintenance)
+  .put(
+    authorize('it_staff', 'admin'),
+    [
+      body('content').optional().notEmpty().withMessage('Content cannot be empty'),
+    ],
+    updateMaintenance
+  )
   .delete(authorize('it_staff', 'admin'), deleteMaintenance);
 
 module.exports = router;
